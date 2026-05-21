@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block title %}Report — Gold AI{% endblock %}
+{% block page_title %}PDF Report Generator{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+  <h2>📄 Professional PDF Report</h2>
+  <p>Generate a comprehensive financial intelligence report containing predictions,
+     forecasts, SHAP explainability, risk analysis, and investment recommendations.</p>
+</div>
+
+<div class="report-layout">
+  <div class="report-preview-card">
+    <div class="report-preview-header">
+      <span class="report-icon">🏆</span>
+      <div>
+        <h3>Gold Price Intelligence Report</h3>
+        <p>AI-Powered Financial Analysis · Linear Regression Model</p>
+      </div>
+    </div>
+    <div class="report-contents">
+      <h4>📋 Report Contents</h4>
+      <ul class="report-toc">
+        <li><span class="toc-num">1</span> Gold Price Prediction (next-day with confidence interval)</li>
+        <li><span class="toc-num">2</span> Multi-Horizon Forecasts (7-day · 30-day · 6-month)</li>
+        <li><span class="toc-num">3</span> Financial Risk Analysis (VaR · Drawdown · Sharpe)</li>
+        <li><span class="toc-num">4</span> Investment Recommendation (Buy/Sell/Hold signal)</li>
+        <li><span class="toc-num">5</span> AI Explainability — Top 10 SHAP Features</li>
+        <li><span class="toc-num">6</span> Legal Disclaimer</li>
+      </ul>
+    </div>
+    <div class="report-meta">
+      <div class="meta-item"><i class="fa fa-file-pdf"></i> Format: PDF (A4)</div>
+      <div class="meta-item"><i class="fa fa-clock"></i> Generated on demand</div>
+      <div class="meta-item"><i class="fa fa-database"></i> Data: 2015 – 2026</div>
+      <div class="meta-item"><i class="fa fa-robot"></i> Model: Linear Regression + SHAP</div>
+    </div>
+    <button class="btn btn-primary btn-full btn-lg mt-2" id="dl-btn" onclick="downloadReport()">
+      <i class="fa fa-download"></i> Generate &amp; Download Report
+    </button>
+    <div id="report-status" class="report-status" style="display:none;"></div>
+  </div>
+
+  <div class="report-info-panel">
+    <h4>📊 What's Inside</h4>
+    <div class="report-feature-list">
+      <div class="rf-item">
+        <div class="rf-icon" style="color:#FFD700">🥇</div>
+        <div class="rf-body"><b>Prediction Section</b>
+          <p>Next-day gold price with confidence bounds and input parameter summary.</p></div>
+      </div>
+      <div class="rf-item">
+        <div class="rf-icon" style="color:#2196F3">🔮</div>
+        <div class="rf-body"><b>Forecast Section</b>
+          <p>Recursive forecasts for 3 horizons with start/end prices and % change.</p></div>
+      </div>
+      <div class="rf-item">
+        <div class="rf-icon" style="color:#E53935">⚠️</div>
+        <div class="rf-body"><b>Risk Section</b>
+          <p>Annual volatility, VaR (95%/99%), maximum drawdown, and Sharpe ratio.</p></div>
+      </div>
+      <div class="rf-item">
+        <div class="rf-icon" style="color:#43A047">💡</div>
+        <div class="rf-body"><b>Recommendation</b>
+          <p>Buy/Sell/Hold signal with macro signal breakdown and confidence score.</p></div>
+      </div>
+      <div class="rf-item">
+        <div class="rf-icon" style="color:#9C27B0">🧠</div>
+        <div class="rf-body"><b>SHAP Explainability</b>
+          <p>Top 10 features ranked by mean absolute SHAP value.</p></div>
+      </div>
+    </div>
+    <div class="disclaimer mt-2">
+      ⚠️ <b>Disclaimer:</b> For informational purposes only. Not financial advice.
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+async function downloadReport() {
+  const btn    = document.getElementById('dl-btn');
+  const status = document.getElementById('report-status');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Generating Report...';
+  status.style.display = 'block';
+  status.className = 'report-status loading';
+  status.innerHTML = '⏳ Running predictions, forecasts, SHAP analysis... this may take 15–30 seconds.';
+  try {
+    const res = await fetch('/report/download');
+    if (!res.ok) throw new Error('Server error: ' + res.status);
+    const blob = await res.blob();
+    const url  = URL.createObjectURL(blob);
+    const a    = document.createElement('a');
+    const ts   = new Date().toISOString().slice(0,10).replace(/-/g,'');
+    a.href = url; a.download = `Gold_Intelligence_Report_${ts}.pdf`; a.click();
+    URL.revokeObjectURL(url);
+    status.className = 'report-status success';
+    status.innerHTML = '✅ Report downloaded successfully!';
+  } catch(e) {
+    status.className = 'report-status error';
+    status.innerHTML = '❌ Failed: ' + e.message;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="fa fa-download"></i> Generate &amp; Download Report';
+  }
+}
+</script>
+{% endblock %}

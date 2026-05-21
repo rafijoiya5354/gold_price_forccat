@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — Gold AI{% endblock %}
+{% block page_title %}Live Dashboard{% endblock %}
+
+{% block content %}
+<!-- KPI Cards -->
+<div class="kpi-grid">
+  <div class="kpi-card gold">
+    <div class="kpi-icon">🥇</div>
+    <div class="kpi-body">
+      <div class="kpi-val">${{ "{:,.2f}".format(kpi.gold_price) }}</div>
+      <div class="kpi-lbl">Gold Price (USD)</div>
+    </div>
+  </div>
+  <div class="kpi-card blue">
+    <div class="kpi-icon">💵</div>
+    <div class="kpi-body">
+      <div class="kpi-val">{{ kpi.dxy }}</div>
+      <div class="kpi-lbl">Dollar Index (DXY)</div>
+    </div>
+  </div>
+  <div class="kpi-card red">
+    <div class="kpi-icon">⛽</div>
+    <div class="kpi-body">
+      <div class="kpi-val">${{ kpi.oil }}</div>
+      <div class="kpi-lbl">Crude Oil (USD/bbl)</div>
+    </div>
+  </div>
+  <div class="kpi-card orange">
+    <div class="kpi-icon">📈</div>
+    <div class="kpi-body">
+      <div class="kpi-val">{{ kpi.inflation }}%</div>
+      <div class="kpi-lbl">Inflation Rate</div>
+    </div>
+  </div>
+  <div class="kpi-card purple">
+    <div class="kpi-icon">⚠️</div>
+    <div class="kpi-body">
+      <div class="kpi-val">{{ kpi.risk_level }}</div>
+      <div class="kpi-lbl">Current Risk Level</div>
+    </div>
+  </div>
+  <div class="kpi-card green">
+    <div class="kpi-icon">{{ kpi.action_icon }}</div>
+    <div class="kpi-body">
+      <div class="kpi-val">{{ kpi.action }}</div>
+      <div class="kpi-lbl">AI Investment Signal</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row 1 -->
+<div class="chart-row">
+  <div class="chart-card wide">
+    <div class="chart-header">
+      <span class="chart-title">📈 Gold Price History</span>
+      <span class="chart-sub">{{ kpi.date_range }} · {{ kpi.records }} records</span>
+    </div>
+    <div id="chart-price-history"></div>
+  </div>
+</div>
+
+<!-- Charts Row 2 -->
+<div class="chart-row">
+  <div class="chart-card half">
+    <div class="chart-header"><span class="chart-title">📊 Correlation Matrix</span></div>
+    <div id="chart-correlation"></div>
+  </div>
+  <div class="chart-card half">
+    <div class="chart-header"><span class="chart-title">📉 Moving Averages</span></div>
+    <div id="chart-ma"></div>
+  </div>
+</div>
+
+<!-- Charts Row 3 -->
+<div class="chart-row">
+  <div class="chart-card wide">
+    <div class="chart-header"><span class="chart-title">⚡ Volatility & Drawdown</span></div>
+    <div id="chart-vol"></div>
+  </div>
+</div>
+
+<!-- Risk + Signal Summary -->
+<div class="info-row">
+  <div class="info-card">
+    <h3>📊 Risk Summary</h3>
+    <table class="info-table">
+      <tr><td>Annual Volatility</td><td><b>{{ risk.annualised_volatility }}%</b></td></tr>
+      <tr><td>VaR (95%)</td><td><b>{{ risk.var_95 }}% / day</b></td></tr>
+      <tr><td>Max Drawdown</td><td><b>{{ risk.max_drawdown }}%</b></td></tr>
+      <tr><td>Sharpe Ratio</td><td><b>{{ risk.sharpe_ratio }}</b></td></tr>
+    </table>
+  </div>
+  <div class="info-card">
+    <h3>{{ rec.action_icon }} Investment Signal: {{ rec.action }}</h3>
+    <p class="rec-desc">{{ rec.action_desc }}</p>
+    <div class="signal-bars">
+      <div class="signal-bar bullish" style="width:{{ [rec.bullish_count*20, 100]|min }}%">
+        🟢 Bullish: {{ rec.bullish_count }}
+      </div>
+      <div class="signal-bar bearish" style="width:{{ [rec.bearish_count*20, 100]|min }}%">
+        🔴 Bearish: {{ rec.bearish_count }}
+      </div>
+    </div>
+    <a href="{{ url_for('recommendation_page') }}" class="btn btn-outline btn-sm mt-1">
+      Full Analysis →
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+  const charts = {{ charts | tojson }};
+  Plotly.newPlot('chart-price-history', JSON.parse(charts.price_history).data, JSON.parse(charts.price_history).layout, {responsive:true});
+  Plotly.newPlot('chart-correlation',   JSON.parse(charts.correlation).data,   JSON.parse(charts.correlation).layout,   {responsive:true});
+  Plotly.newPlot('chart-ma',            JSON.parse(charts.ma_chart).data,      JSON.parse(charts.ma_chart).layout,      {responsive:true});
+  Plotly.newPlot('chart-vol',           JSON.parse(charts.vol_chart).data,     JSON.parse(charts.vol_chart).layout,     {responsive:true});
+</script>
+{% endblock %}

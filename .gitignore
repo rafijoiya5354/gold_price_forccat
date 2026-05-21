@@ -1,0 +1,62 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+.eggs/
+
+# Virtual environments
+venv/
+env/
+.venv/
+.env/
+
+# Environment variables
+.env
+.env.local
+
+# Flask
+instance/
+flask_session/
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# Generated reports & plots
+reports/generated_reports/*.pdf
+plots/eda/*.png
+plots/forecasting/*.png
+plots/shap/*.png
+plots/risk_analysis/*.png
+reports/charts/*.png
+
+# Static uploads
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Data (keep processed, ignore raw downloads)
+ml/data/live_data/*.csv
+ml/data/raw/*.csv
+
+# OS
+.DS_Store
+Thumbs.db
+*.swp
+
+# IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# pytest
+.pytest_cache/
+.coverage
+htmlcov/

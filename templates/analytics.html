@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% block title %}Analytics — Gold AI{% endblock %}
+{% block page_title %}Economic Analytics{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+  <h2>📊 Exploratory Data Analysis</h2>
+  <p>Univariate, bivariate, and multivariate analysis of gold prices and macroeconomic indicators (2015–2026).</p>
+</div>
+
+<!-- Multi-Variable Comparison -->
+<div class="chart-card wide">
+  <div class="chart-header">
+    <span class="chart-title">📈 Multi-Variable Time-Series Comparison</span>
+    <span class="chart-sub">Gold · Dollar Index · Crude Oil · Inflation</span>
+  </div>
+  <div id="chart-multi"></div>
+</div>
+
+<!-- Scatter Plots -->
+<div class="chart-row">
+  <div class="chart-card third">
+    <div class="chart-header"><span class="chart-title">Gold vs Dollar Index</span></div>
+    <div id="chart-vs-dxy"></div>
+  </div>
+  <div class="chart-card third">
+    <div class="chart-header"><span class="chart-title">Gold vs Crude Oil</span></div>
+    <div id="chart-vs-oil"></div>
+  </div>
+  <div class="chart-card third">
+    <div class="chart-header"><span class="chart-title">Gold vs Inflation</span></div>
+    <div id="chart-vs-inf"></div>
+  </div>
+</div>
+
+<!-- Correlation + Return Distribution -->
+<div class="chart-row">
+  <div class="chart-card half">
+    <div class="chart-header"><span class="chart-title">🔥 Correlation Heatmap</span></div>
+    <div id="chart-corr"></div>
+  </div>
+  <div class="chart-card half">
+    <div class="chart-header"><span class="chart-title">📊 Daily Return Distribution</span></div>
+    <div id="chart-returns"></div>
+  </div>
+</div>
+
+<!-- Insights Panel -->
+<div class="info-row mt-2">
+  <div class="info-card">
+    <h3>🔑 Key Correlation Insights</h3>
+    <ul class="insight-list">
+      <li><span class="badge green">+0.85</span> Inflation ↑ → Gold ↑ (inflation hedge demand)</li>
+      <li><span class="badge red">−0.60</span> Dollar ↑ → Gold ↓ (inverse USD relationship)</li>
+      <li><span class="badge green">+0.79</span> Oil ↑ → Gold ↑ (inflationary spillover)</li>
+    </ul>
+  </div>
+  <div class="info-card">
+    <h3>📌 Dataset Summary</h3>
+    <ul class="insight-list">
+      <li>📅 Period: January 2015 – April 2026</li>
+      <li>📊 Records: 4,137 daily observations</li>
+      <li>🏷️ Features: 4 raw + 28 engineered</li>
+      <li>🎯 Target: Gold Price (XAU/USD)</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const C = {{ charts | tojson }};
+const render = (id, key) => {
+  const p = JSON.parse(C[key]);
+  Plotly.newPlot(id, p.data, p.layout, { responsive: true });
+};
+render('chart-multi',   'multi_var');
+render('chart-corr',    'correlation');
+render('chart-vs-dxy',  'vs_dxy');
+render('chart-vs-oil',  'vs_oil');
+render('chart-vs-inf',  'vs_inflation');
+render('chart-returns', 'returns');
+</script>
+{% endblock %}

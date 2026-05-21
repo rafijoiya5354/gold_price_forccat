@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block title %}SHAP AI — Gold AI{% endblock %}
+{% block page_title %}SHAP Explainability{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+  <h2>🧠 AI Explainability — SHAP Analysis</h2>
+  <p>SHAP (SHapley Additive exPlanations) reveals which economic features drive each gold price prediction.
+     Based on the last 300 test samples.</p>
+</div>
+
+<!-- Base Value Banner -->
+<div class="banner-card gold-banner">
+  <div class="banner-item">
+    <span class="banner-lbl">Model Base Value</span>
+    <span class="banner-val">${{ "{:,.2f}".format(explanation.expected_value) }}</span>
+  </div>
+  <div class="banner-item">
+    <span class="banner-lbl">Latest Prediction</span>
+    <span class="banner-val">${{ "{:,.2f}".format(explanation.prediction) }}</span>
+  </div>
+  <div class="banner-item">
+    <span class="banner-lbl">SHAP Δ</span>
+    <span class="banner-val {% if explanation.prediction > explanation.expected_value %}positive{% else %}negative{% endif %}">
+      ${{ "{:+,.2f}".format(explanation.prediction - explanation.expected_value) }}
+    </span>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="chart-row">
+  <div class="chart-card half">
+    <div class="chart-header">
+      <span class="chart-title">📊 Global Feature Importance (Mean |SHAP|)</span>
+    </div>
+    <div id="chart-shap-bar"></div>
+  </div>
+  <div class="chart-card half">
+    <div class="chart-header">
+      <span class="chart-title">🌊 Waterfall — Latest Prediction Explained</span>
+    </div>
+    <div id="chart-shap-waterfall"></div>
+  </div>
+</div>
+
+<!-- Top Features Table -->
+<div class="table-card mt-2">
+  <h3>🏆 Top 15 Features by SHAP Importance</h3>
+  <table class="data-table">
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Feature</th>
+        <th>Mean |SHAP| Value</th>
+        <th>Importance Bar</th>
+        <th>Economic Interpretation</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% set interpretations = {
+        'Gold_Lag_1d':       'Previous day price — strong autocorrelation (momentum)',
+        'Gold_Lag_7d':       '7-day price lag — weekly trend persistence',
+        'Gold_MA_30d':       '30-day moving average — market regime indicator',
+        'Gold_MA_7d':        '7-day moving average — short-term trend baseline',
+        'Gold_Lag_14d':      '14-day lag — bi-weekly cyclical pattern',
+        'Gold_MA_14d':       '14-day MA — medium-term equilibrium',
+        'Gold_Lag_30d':      'Monthly price lag — long-term reversal signal',
+        'Inflation_Rate_Pct':'Inflation rate — primary gold demand driver',
+        'US_Dollar_Index_DXY':'Dollar strength — inverse gold relationship',
+        'Crude_Oil_Price':   'Oil prices — inflationary commodity correlation',
+        'Gold_Oil_Ratio':    'Gold/Oil ratio — relative commodity valuation',
+        'Real_DXY':          'Inflation-adjusted DXY — real purchasing power',
+        'Gold_Pct_7d':       '7-day momentum — recent directional strength',
+        'Gold_Std_30d':      '30-day volatility — risk uncertainty measure',
+        'DXY_Lag_1d':        'Previous day DXY — currency momentum signal',
+      } %}
+      {% for item in importance %}
+      <tr>
+        <td>{{ loop.index }}</td>
+        <td><code>{{ item.feature }}</code></td>
+        <td class="val-gold">{{ item.importance }}</td>
+        <td>
+          <div class="bar-cell">
+            <div class="bar-fill" style="width:{{ [item.importance / importance[0].importance * 100, 100]|min }}%"></div>
+          </div>
+        </td>
+        <td class="interp-cell">{{ interpretations.get(item.feature, '—') }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<!-- Waterfall Detail -->
+<div class="table-card mt-2">
+  <h3>🌊 Prediction Breakdown — Top Feature Contributions</h3>
+  <table class="data-table">
+    <thead>
+      <tr><th>Feature</th><th>Feature Value</th><th>SHAP Contribution (USD)</th><th>Direction</th></tr>
+    </thead>
+    <tbody>
+      {% for c in explanation.contributions %}
+      <tr>
+        <td><code>{{ c.feature }}</code></td>
+        <td>{{ "{:.4f}".format(c.value) }}</td>
+        <td class="{% if c.shap >= 0 %}val-green{% else %}val-red{% endif %}">
+          {{ "{:+.2f}".format(c.shap) }}
+        </td>
+        <td>{% if c.shap >= 0 %}🟢 Pushes Up{% else %}🔴 Pushes Down{% endif %}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const C = {{ charts | tojson }};
+['bar', 'waterfall'].forEach(k => {
+  const p = JSON.parse(C[k]);
+  Plotly.newPlot('chart-shap-' + k, p.data, p.layout, { responsive: true });
+});
+</script>
+{% endblock %}

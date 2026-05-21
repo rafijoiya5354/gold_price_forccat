@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}Gold AI — Home{% endblock %}
+{% block page_title %}Welcome{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+  <div class="hero-content">
+    <div class="hero-badge">🏆 AI-Powered Financial Intelligence</div>
+    <h1 class="hero-title">
+      Gold Price<br>
+      <span class="hero-accent">Forecasting Dashboard</span>
+    </h1>
+    <p class="hero-subtitle">
+      Machine learning–powered gold price predictions, multi-horizon forecasting,
+      SHAP explainability, and intelligent investment signals — all in one platform.
+    </p>
+    <div class="hero-cta">
+      <a href="{{ url_for('dashboard') }}" class="btn btn-primary btn-lg">
+        <i class="fa fa-chart-line"></i> Open Dashboard
+      </a>
+      <a href="{{ url_for('prediction_page') }}" class="btn btn-outline btn-lg">
+        <i class="fa fa-robot"></i> Run Prediction
+      </a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-card">
+      <div class="stat-icon">📊</div>
+      <div class="stat-val">4,000+</div>
+      <div class="stat-lbl">Daily Records</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🤖</div>
+      <div class="stat-val">R² ≈ 1.00</div>
+      <div class="stat-lbl">Model Accuracy</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🔮</div>
+      <div class="stat-val">7 · 30 · 182</div>
+      <div class="stat-lbl">Forecast Horizons</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon">🔍</div>
+      <div class="stat-val">SHAP</div>
+      <div class="stat-lbl">Explainable AI</div>
+    </div>
+  </div>
+</div>
+
+<div class="features-grid">
+  {% set features = [
+    ("fa-chart-line",      "#FFD700", "Price Dashboard",      "Real-time KPIs, moving averages, and correlation heatmaps.", url_for('dashboard')),
+    ("fa-robot",           "#2196F3", "AI Prediction",        "Enter live macro values and get next-day gold price predictions.", url_for('prediction_page')),
+    ("fa-crystal-ball",    "#9C27B0", "Multi-Horizon Forecast","7-day, 30-day, and 6-month recursive forecasts with confidence bands.", url_for('forecast_page')),
+    ("fa-magnifying-glass-chart","#43A047","EDA Analytics",   "Univariate, bivariate, and multivariate economic analysis.", url_for('analytics_page')),
+    ("fa-brain",           "#FF9800", "SHAP Explainability",  "Understand exactly which economic factors drive each prediction.", url_for('shap_page')),
+    ("fa-lightbulb",       "#E53935", "Investment Signal",    "Buy · Sell · Hold · Monitor — powered by macro signal logic.", url_for('recommendation_page')),
+    ("fa-file-pdf",        "#607D8B", "PDF Reports",          "Download a professional PDF report with all insights.", url_for('report_page')),
+    ("fa-shield-halved",   "#00BCD4", "Risk Analysis",        "VaR, drawdown, Sharpe ratio, and rolling volatility metrics.", url_for('dashboard')),
+  ] %}
+  {% for icon, color, title, desc, link in features %}
+  <a class="feature-card" href="{{ link }}">
+    <div class="feature-icon" style="color:{{ color }}"><i class="fa {{ icon }}"></i></div>
+    <h3 class="feature-title">{{ title }}</h3>
+    <p class="feature-desc">{{ desc }}</p>
+    <span class="feature-link">Explore <i class="fa fa-arrow-right"></i></span>
+  </a>
+  {% endfor %}
+</div>
+{% endblock %}

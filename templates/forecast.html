@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Forecast — Gold AI{% endblock %}
+{% block page_title %}Multi-Horizon Forecasting{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+  <h2>🔮 Gold Price Forecasting</h2>
+  <p>Recursive multi-step forecasting using the trained Linear Regression model.
+     Each predicted value feeds back as the next step's lag feature.</p>
+</div>
+
+<!-- Horizon Summary Cards -->
+<div class="kpi-grid">
+  {% for label, fc in forecasts.items() %}
+  <div class="kpi-card {% if fc.pct_change > 0 %}green{% else %}red{% endif %}">
+    <div class="kpi-icon">{% if fc.pct_change > 0 %}📈{% else %}📉{% endif %}</div>
+    <div class="kpi-body">
+      <div class="kpi-val">{{ "{:+.2f}".format(fc.pct_change) }}%</div>
+      <div class="kpi-lbl">{{ label.upper() }} Forecast Change</div>
+      <div class="kpi-sub">{{ fc.trend }}</div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Forecast Tabs -->
+<div class="tab-container">
+  <div class="tab-header">
+    {% for label in forecasts.keys() %}
+    <button class="tab-btn {% if loop.first %}active{% endif %}"
+            onclick="showTab('{{ label }}', this)">
+      {{ label.upper() }} Forecast
+    </button>
+    {% endfor %}
+  </div>
+
+  {% for label, fc in forecasts.items() %}
+  <div class="tab-panel {% if loop.first %}active{% endif %}" id="tab-{{ label }}">
+    <div class="chart-card wide">
+      <div class="chart-header">
+        <span class="chart-title">Gold Price — {{ label.upper() }} Forecast</span>
+        <span class="chart-sub">
+          Start: ${{ "{:,.0f}".format(fc.forecast[0]) }} →
+          End: ${{ "{:,.0f}".format(fc.forecast[-1]) }} |
+          {{ fc.trend }}
+        </span>
+      </div>
+      <div id="chart-fc-{{ label }}"></div>
+    </div>
+
+    <!-- Forecast Table (first + last 5 rows) -->
+    <div class="table-card mt-2">
+      <h3>📋 Forecast Values Preview</h3>
+      <table class="data-table">
+        <thead>
+          <tr><th>Date</th><th>Forecast (USD)</th><th>Lower Band</th><th>Upper Band</th></tr>
+        </thead>
+        <tbody>
+          {% for i in range([5, fc.dates|length]|min) %}
+          <tr>
+            <td>{{ fc.dates[i] }}</td>
+            <td class="val-gold">${{ "{:,.2f}".format(fc.forecast[i]) }}</td>
+            <td class="val-grey">${{ "{:,.2f}".format(fc.lower[i]) }}</td>
+            <td class="val-grey">${{ "{:,.2f}".format(fc.upper[i]) }}</td>
+          </tr>
+          {% endfor %}
+          {% if fc.dates|length > 5 %}
+          <tr><td colspan="4" class="table-ellipsis">... {{ fc.dates|length - 10 }} rows hidden ...</td></tr>
+          {% for i in range([fc.dates|length - 5, 5]|max, fc.dates|length) %}
+          <tr>
+            <td>{{ fc.dates[i] }}</td>
+            <td class="val-gold">${{ "{:,.2f}".format(fc.forecast[i]) }}</td>
+            <td class="val-grey">${{ "{:,.2f}".format(fc.lower[i]) }}</td>
+            <td class="val-grey">${{ "{:,.2f}".format(fc.upper[i]) }}</td>
+          </tr>
+          {% endfor %}
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Methodology Note -->
+<div class="info-row mt-2">
+  <div class="info-card wide">
+    <h3>📌 Forecasting Methodology</h3>
+    <p>This system uses <b>recursive multi-step forecasting</b> with the trained Linear Regression model.
+       Each predicted price becomes a lag feature for the subsequent prediction step.
+       Confidence bands represent ±1.5% of the predicted value — reflecting typical model residual spread.</p>
+    <div class="method-grid">
+      <div class="method-item"><b>7-Day</b><br>High accuracy · Strong lag signal</div>
+      <div class="method-item"><b>30-Day</b><br>Moderate accuracy · Macro-trend driven</div>
+      <div class="method-item"><b>6-Month</b><br>Directional guidance · Strategic use only</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const CHARTS = {{ charts | tojson }};
+
+{% for label in forecasts.keys() %}
+(function() {
+  const parsed = JSON.parse(CHARTS['{{ label }}']);
+  Plotly.newPlot('chart-fc-{{ label }}', parsed.data, parsed.layout, { responsive: true });
+})();
+{% endfor %}
+
+function showTab(label, btn) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + label).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+{% endblock %}

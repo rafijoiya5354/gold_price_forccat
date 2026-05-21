@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+{% block title %}Prediction — Gold AI{% endblock %}
+{% block page_title %}Gold Price Prediction{% endblock %}
+
+{% block content %}
+<div class="page-intro">
+  <h2>🤖 AI-Powered Prediction</h2>
+  <p>Enter current macro-economic values to receive a next-day gold price prediction from the trained Linear Regression model.</p>
+</div>
+
+<div class="pred-layout">
+  <!-- Input Form -->
+  <div class="form-card">
+    <h3>📥 Input Parameters</h3>
+    <div class="form-group">
+      <label>Gold Price (USD) <span class="hint">Current spot price</span></label>
+      <input type="number" id="inp-gold" step="0.01" value="{{ defaults.gold }}" class="form-input"/>
+    </div>
+    <div class="form-group">
+      <label>Dollar Index (DXY) <span class="hint">US dollar basket strength</span></label>
+      <input type="number" id="inp-dxy" step="0.01" value="{{ defaults.dxy }}" class="form-input"/>
+    </div>
+    <div class="form-group">
+      <label>Crude Oil (USD/bbl) <span class="hint">WTI crude oil spot price</span></label>
+      <input type="number" id="inp-oil" step="0.01" value="{{ defaults.oil }}" class="form-input"/>
+    </div>
+    <div class="form-group">
+      <label>Inflation Rate (%) <span class="hint">Annual CPI rate</span></label>
+      <input type="number" id="inp-inflation" step="0.01" value="{{ defaults.inflation }}" class="form-input"/>
+    </div>
+    <button class="btn btn-primary btn-full" onclick="runPrediction()">
+      <i class="fa fa-robot"></i> Predict Gold Price
+    </button>
+  </div>
+
+  <!-- Result -->
+  <div class="result-card" id="result-card" style="display:none;">
+    <h3>📤 Prediction Result</h3>
+    <div class="pred-main">
+      <div class="pred-label">Predicted Gold Price</div>
+      <div class="pred-value" id="pred-value">—</div>
+    </div>
+    <div class="pred-range">
+      <div class="range-item">
+        <span class="range-lbl">Lower (95%)</span>
+        <span class="range-val" id="pred-lower">—</span>
+      </div>
+      <div class="range-item">
+        <span class="range-lbl">Upper (95%)</span>
+        <span class="range-val" id="pred-upper">—</span>
+      </div>
+    </div>
+    <div class="pred-insight" id="pred-insight"></div>
+  </div>
+</div>
+
+<!-- Actual vs Predicted Chart -->
+<div class="chart-card wide mt-2">
+  <div class="chart-header">
+    <span class="chart-title">📈 Actual vs Predicted — Last 90 Days</span>
+  </div>
+  <div id="chart-avp"></div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+const DATES   = {{ dates | tojson }};
+const ACTUALS = {{ actuals | tojson }};
+const PREDS   = {{ predictions | tojson }};
+
+// Actual vs Predicted chart
+Plotly.newPlot('chart-avp', [
+  { x: DATES, y: ACTUALS, mode: 'lines', name: 'Actual',    line: { color: '#FFD700', width: 1.5 } },
+  { x: DATES, y: PREDS,   mode: 'lines', name: 'Predicted', line: { color: '#2196F3', width: 1.5, dash: 'dash' } },
+], {
+  template: 'plotly_dark',
+  xaxis: { title: 'Date' }, yaxis: { title: 'Gold Price (USD)' },
+  height: 380, margin: { l:50, r:20, t:20, b:40 },
+}, { responsive: true });
+
+async function runPrediction() {
+  const payload = {
+    gold:      parseFloat(document.getElementById('inp-gold').value),
+    dxy:       parseFloat(document.getElementById('inp-dxy').value),
+    oil:       parseFloat(document.getElementById('inp-oil').value),
+    inflation: parseFloat(document.getElementById('inp-inflation').value),
+  };
+
+  const btn = document.querySelector('.btn-primary');
+  btn.innerHTML = '<i class="fa fa-spinner fa-spin"></i> Predicting...';
+  btn.disabled  = true;
+
+  try {
+    const res  = await fetch('/api/predict', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error);
+
+    document.getElementById('pred-value').textContent  = `$${data.prediction.toLocaleString('en-US', {minimumFractionDigits:2})}`;
+    document.getElementById('pred-lower').textContent  = `$${data.lower.toLocaleString('en-US', {minimumFractionDigits:2})}`;
+    document.getElementById('pred-upper').textContent  = `$${data.upper.toLocaleString('en-US', {minimumFractionDigits:2})}`;
+
+    const diff    = data.prediction - payload.gold;
+    const diffPct = ((diff / payload.gold) * 100).toFixed(2);
+    const dir     = diff >= 0 ? '📈 Bullish' : '📉 Bearish';
+    document.getElementById('pred-insight').innerHTML =
+      `<b>${dir}</b> — Model predicts a <b>${diffPct > 0 ? '+' : ''}${diffPct}%</b> change from the input gold price.`;
+
+    document.getElementById('result-card').style.display = 'block';
+  } catch(e) {
+    alert('Prediction failed: ' + e.message);
+  } finally {
+    btn.innerHTML = '<i class="fa fa-robot"></i> Predict Gold Price';
+    btn.disabled  = false;
+  }
+}
+</script>
+{% endblock %}
